@@ -355,9 +355,11 @@ body {
 .notes-panel {
   border-top: 1px solid var(--border);
   padding: 15px;
-  display: none;
+  display: block; /* always visible so notes are never missed */
 }
-.notes-panel.open { display: block; }
+/* Highlight cards that have a note written */
+.notes-panel:has(.notes-ta:not(:placeholder-shown)) { background: var(--yellow-bg); }
+.notes-panel:has(.notes-ta:not(:placeholder-shown)) .notes-lbl { color: var(--orange); }
 .notes-lbl {
   font-size: 11px; font-weight: 700; text-transform: uppercase;
   letter-spacing: .6px; color: var(--text-muted); margin-bottom: 8px;
@@ -1351,7 +1353,6 @@ function renderTimeline(events) {
             ✈️ In: ${fmtDate(checkinDay)}<br>
             🔑 Out: ${fmtDate(checkoutDay)}
           </div>
-          <div class="chevron-btn" id="${chevId}">▼</div>
         </div>
       </div>
 
@@ -1413,16 +1414,10 @@ function escHtml(s) {
 let activeCleaning = null;
 
 function activateCleaning(i) {
-  const notesEl = document.getElementById(`notes_${i}`);
-  const chevEl  = document.getElementById(`chev_${i}`);
   const cardEl  = document.getElementById(`bkcard_${i}`);
 
-  // Toggle notes panel
-  const isOpen = notesEl.classList.contains('open');
-  notesEl.classList.toggle('open');
-  chevEl.classList.toggle('open');
-
-  if (!isOpen && activeCleaning !== i) {
+  // Notes are always visible now; tapping a card just selects that cleaning
+  if (activeCleaning !== i) {
     // New cleaning selected — mark active and reset checklist
     document.querySelectorAll('.bk-card').forEach(c => c.classList.remove('active-cleaning'));
     cardEl.classList.add('active-cleaning');
